@@ -6,20 +6,19 @@ Ciclo de vida de um documento na ingestão (RF02–RF05), com falha e reprocessa
 stateDiagram-v2
     state "enviado" as enviado
     state "extraindo_texto" as extraindo_texto
-    state "fragmentado" as fragmentado
+    state "fragmentando" as fragmentando
     state "gerando_embeddings" as gerando_embeddings
     state "disponível" as disponivel
     state "falha" as falha
 
     [*] --> enviado : documento_enviado
     enviado --> extraindo_texto : extracao_iniciada
-    extraindo_texto --> fragmentado : texto_extraido
-    fragmentado --> gerando_embeddings : chunks_gerados
+    extraindo_texto --> fragmentando : texto_extraido
+    fragmentando --> gerando_embeddings : fragmentacao_concluida
     gerando_embeddings --> disponivel : embeddings_indexados
 
-    enviado --> falha : arquivo_invalido
     extraindo_texto --> falha : erro_extracao
-    fragmentado --> falha : erro_fragmentacao
+    fragmentando --> falha : erro_fragmentacao
     gerando_embeddings --> falha : erro_embedding
 
     falha --> enviado : reprocessar [tentativas < 3]

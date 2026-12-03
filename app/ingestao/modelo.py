@@ -72,17 +72,28 @@ class Documento:
     #   a última tentativa termina com resultado "sucesso".
     # Qualquer outra mudança: raise TransicaoInvalidaError.
     def iniciar(self) -> None:
-        raise NotImplementedError("TODO 1")
+        if self.situacao != Situacao.ENVIADO:
+            raise TransicaoInvalidaError(f"não dá para iniciar a partir de {self.situacao.value}")
+        self.tentativas.append(Tentativa(data_hora=datetime.now()))
+        self.situacao = Situacao.EXTRAINDO_TEXTO
 
     def avancar(self, nova: Situacao) -> None:
-        raise NotImplementedError("TODO 1")
+        if PROXIMA.get(self.situacao) != nova:
+            raise TransicaoInvalidaError(f"não dá para ir de {self.situacao.value} para {nova.value}")
+        self.situacao = nova
+        if nova == Situacao.DISPONIVEL:
+            self.tentativas[-1].resultado = "sucesso"
 
     # TODO 2 — falhar: a seta de qualquer etapa de processamento para FALHA.
     # Por quê: o Curador precisa ver por que um documento não ficou disponível.
     # Só de uma etapa EM_PROCESSAMENTO; vai para FALHA e a última tentativa fica
     # com resultado "falha" e o motivo. Fora disso: raise TransicaoInvalidaError.
     def falhar(self, motivo: str) -> None:
-        raise NotImplementedError("TODO 2")
+        if self.situacao not in EM_PROCESSAMENTO:
+            raise TransicaoInvalidaError(f"não dá para falhar a partir de {self.situacao.value}")
+        self.situacao = Situacao.FALHA
+        self.tentativas[-1].resultado = "falha"
+        self.tentativas[-1].motivo_falha = motivo
 
     # AULA 7 — não mexa hoje. A guarda [tentativas < 3] e a seta reprocessar.
     def pode_reprocessar(self) -> bool:
