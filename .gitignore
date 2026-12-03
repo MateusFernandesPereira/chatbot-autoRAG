@@ -1,0 +1,7 @@
+# Ambiente virtual
+.venv/
+
+# Caches do Python e do pytest
+__pycache__/
+*.py[cod]
+.pytest_cache/
