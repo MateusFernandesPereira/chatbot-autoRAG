@@ -58,7 +58,19 @@ class ServicoIngestao:
     # Se a extração der ExtracaoError: documento.falhar(motivo).
     # No fim, sempre: self.repositorio.atualizar(documento).
     def processar(self, documento: Documento) -> None:
-        raise NotImplementedError("TODO 5")
+        try:
+            documento.iniciar()
+            texto = self.extratores[documento.tipo].extrair(Path(documento.caminho))
+            documento.avancar(Situacao.FRAGMENTANDO)
+            documento.trechos = [
+                Trecho(ordem, trecho) for ordem, trecho in enumerate(self.fragmentador.fragmentar(texto))
+            ]
+            documento.avancar(Situacao.GERANDO_EMBEDDINGS)
+            documento.avancar(Situacao.DISPONIVEL)  # embeddings de verdade na aula 11
+        except ExtracaoError as erro:
+            documento.falhar(str(erro))
+        finally:
+            self.repositorio.atualizar(documento)
 
     # AULA 7 — não mexa hoje. Reprocessar (RF16) e remover (RF17).
     def reprocessar(self, id: int) -> Documento:
