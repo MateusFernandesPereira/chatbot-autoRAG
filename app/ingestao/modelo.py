@@ -95,9 +95,14 @@ class Documento:
         self.tentativas[-1].resultado = "falha"
         self.tentativas[-1].motivo_falha = motivo
 
-    # AULA 7 — não mexa hoje. A guarda [tentativas < 3] e a seta reprocessar.
+    # TODO 7 e 8 — a guarda [tentativas < 3] e a seta reprocessar (FALHA → ENVIADO).
+    # Por quê: o Curador pode tentar de novo, mas não para sempre (RF16).
     def pode_reprocessar(self) -> bool:
-        raise NotImplementedError("aula 7")
+        falhas = sum(1 for tentativa in self.tentativas if tentativa.resultado == "falha")
+        return self.situacao == Situacao.FALHA and falhas < LIMITE_DE_TENTATIVAS
 
     def reenviar(self) -> None:
-        raise NotImplementedError("aula 7")
+        if not self.pode_reprocessar():
+            raise TransicaoInvalidaError(f"não dá para reprocessar a partir de {self.situacao.value}")
+        self.situacao = Situacao.ENVIADO
+        self.trechos = []
