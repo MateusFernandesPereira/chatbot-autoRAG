@@ -25,12 +25,42 @@ Ver o desenho: copie o bloco abaixo em https://mermaid.live, ou abra este arquiv
 ```mermaid
 sequenceDiagram
     actor U as Usuário
-    %% participant T as :pagina.html
-    %% U->>T: digita a pergunta e envia     (chamada: seta cheia)
-    %% R-->>T: 201                           (resposta: tracejada)
-    %% alt condição
-    %%     ...
-    %% else outra condição
-    %%     ...
-    %% end
+    participant P as :pagina.html
+    participant R as :rotas
+    participant S as :ServicoPergunta
+    participant RC as :RepositorioConversa
+    participant B as :BuscaPalavraChave
+    participant C as citacao
+
+    U->>P: digita a pergunta e envia
+    P->>R: POST /sessoes/{id}/perguntas
+    R->>S: perguntar(id, texto)
+    S->>RC: buscar_sessao(id)
+    RC-->>S: sessão
+
+    alt sessão não existe (regra 9)
+        S-->>R: sessão não encontrada
+        R-->>P: 404 (nada é gravado)
+        P-->>U: mostra o erro
+    else sessão sem mensagem há mais de 30 min (regra 3)
+        S->>RC: abrir nova sessão
+        RC-->>S: nova sessão
+    end
+
+    S->>B: buscar(texto)
+    B->>RC: trechos_disponiveis()
+    RC-->>B: trechos
+    B-->>S: até 3 trechos (mais palavras primeiro)
+
+    alt nenhum trecho encontrado (regra 6)
+        S->>S: resposta = "não encontrei", sem citação
+    else há trechos (regra 5)
+        S->>C: citar(trechos)
+        C-->>S: citações (documento + trecho)
+    end
+
+    S->>RC: registrar(sessão, pergunta, resposta, citações)
+    S-->>R: resposta
+    R-->>P: 201
+    P-->>U: mostra a resposta e as fontes
 ```
