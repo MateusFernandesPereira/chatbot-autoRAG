@@ -72,9 +72,16 @@ class ServicoIngestao:
         finally:
             self.repositorio.atualizar(documento)
 
-    # AULA 7 — não mexa hoje. Reprocessar (RF16) e remover (RF17).
+    # TODO 9 — reprocessar (RF16): volta para ENVIADO e percorre o diagrama de novo.
     def reprocessar(self, id: int) -> Documento:
-        raise NotImplementedError("aula 7")
+        documento = self._buscar(id)
+        documento.reenviar()
+        self.processar(documento)
+        return documento
 
+    # TODO 11 — remover (RF17): só DISPONIVEL ou FALHA saem do diagrama.
     def remover(self, id: int) -> None:
-        raise NotImplementedError("aula 7")
+        documento = self._buscar(id)
+        if documento.situacao not in (Situacao.DISPONIVEL, Situacao.FALHA):
+            raise TransicaoInvalidaError(f"não dá para remover a partir de {documento.situacao.value}")
+        self.repositorio.remover(id)
