@@ -11,7 +11,22 @@ LIMITE_RESUMO = 80
 # O mesmo trecho (mesmo documento e mesma ordem) aparece uma vez só.
 # Nenhum trecho: lista vazia.
 def citar(trechos: list[TrechoEncontrado]) -> list[Citacao]:
-    raise NotImplementedError("aula 8")
+    citacoes: list[Citacao] = []
+    vistos: set[tuple[int, int]] = set()
+    for trecho in trechos:
+        chave = (trecho.documento_id, trecho.ordem)
+        if chave in vistos:
+            continue
+        vistos.add(chave)
+        citacoes.append(
+            Citacao(
+                documento_id=trecho.documento_id,
+                titulo=trecho.titulo,
+                ordem=trecho.ordem,
+                texto=trecho.texto,
+            )
+        )
+    return citacoes
 
 
 # AULA 8 — TODO 18 (Citar a fonte): como a citação aparece para o Usuário.
@@ -19,4 +34,15 @@ def citar(trechos: list[TrechoEncontrado]) -> list[Citacao]:
 # O começo do texto tem no máximo LIMITE_RESUMO caracteres e não corta palavra;
 # se o texto foi cortado, termina com "…". Texto curto aparece inteiro, sem "…".
 def formatar(citacao: Citacao) -> str:
-    raise NotImplementedError("aula 8")
+    return f'{citacao.titulo}, trecho {citacao.ordem}: "{_resumir(citacao.texto)}"'
+
+
+def _resumir(texto: str) -> str:
+    """Começo do texto com no máximo LIMITE_RESUMO caracteres, sem cortar palavra."""
+    texto = " ".join(texto.split())  # junta quebras de linha e espaços repetidos
+    if len(texto) <= LIMITE_RESUMO:
+        return texto
+    # Olha um caractere a mais: se ele for espaço, a última palavra cabe inteira.
+    espaco = texto[: LIMITE_RESUMO + 1].rfind(" ")
+    resumo = texto[:espaco] if espaco > 0 else texto[:LIMITE_RESUMO]
+    return resumo.rstrip() + "…"
