@@ -63,7 +63,7 @@ class ServicoIngestao:
             texto = self.extratores[documento.tipo].extrair(Path(documento.caminho))
             documento.avancar(Situacao.FRAGMENTANDO)
             documento.trechos = [
-                Trecho(ordem, trecho) for ordem, trecho in enumerate(self.fragmentador.fragmentar(texto))
+                Trecho(ordem, trecho) for ordem, trecho in enumerate(self.fragmentador.fragmentar(texto), start=1)
             ]
             documento.avancar(Situacao.GERANDO_EMBEDDINGS)
             documento.avancar(Situacao.DISPONIVEL)  # embeddings de verdade na aula 11
